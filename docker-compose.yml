@@ -1,0 +1,72 @@
+# Docker Compose for YouTube Trending Analysis
+# Version: 0.1.0
+
+services:
+  # Main analysis service
+  youtube-analysis:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: youtube-trending-analysis
+    volumes:
+      # Persist data output to host
+      - ./data:/app/data
+      # Mount .env file for API key
+      - ./.env:/app/.env:ro
+    environment:
+      # Pass API key from .env or host environment
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY:-}
+      - DEFAULT_REGION=${DEFAULT_REGION:-US}
+      - DEFAULT_CATEGORY_ID=${DEFAULT_CATEGORY_ID:-0}
+    # Run analysis and exit
+    command: ["uv", "run", "python", "main.py"]
+    # Optional: keep container running for debugging
+    # command: ["tail", "-f", "/dev/null"]
+    networks:
+      - ml-network
+
+  # Optional: JupyterLab for interactive analysis
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: youtube-jupyter
+    volumes:
+      - ./data:/app/data
+      - ./notebooks:/app/notebooks
+      - ./.env:/app/.env:ro
+    ports:
+      - "8888:8888"
+    environment:
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY:-}
+      - JUPYTER_TOKEN=ml-pj-token
+    command: ["uv", "run", "jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root", "--NotebookApp.token='ml-pj-token'"]
+    profiles:
+      - dev  # Only start with: docker compose --profile dev up
+    networks:
+      - ml-network
+    depends_on:
+      - youtube-analysis
+
+  # Optional: Serve dashboard outputs via HTTP
+  dashboard-server:
+    image: python:3.14-slim
+    container_name: youtube-dashboard-server
+    volumes:
+      - ./data/output:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"
+    command: >
+      bash -c "apt-get update && apt-get install -y nginx &&
+      cp -r /usr/share/nginx/html/* /var/www/html/ 2>/dev/null || true &&
+      nginx -g 'daemon off;'"
+    profiles:
+      - serve  # Only start with: docker compose --profile serve up
+    networks:
+      - ml-network
+    depends_on:
+      - youtube-analysis
+
+networks:
+  ml-network:
+    driver: bridge
