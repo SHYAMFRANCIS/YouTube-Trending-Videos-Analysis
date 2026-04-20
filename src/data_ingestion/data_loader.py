@@ -115,8 +115,7 @@ class DataLoader:
             for video in videos
         ]
 
-        df = pd.DataFrame(data)
-        df.to_parquet(filepath, index=False, engine="pyarrow")
+        pl.DataFrame(data).write_parquet(filepath)
 
         logger.info(f"Saved {len(videos)} videos to {filepath}")
         return filepath
@@ -169,7 +168,7 @@ class DataLoader:
         if isinstance(df, pl.DataFrame):
             df.write_parquet(filepath)
         else:
-            df.to_parquet(filepath, index=False, engine="pyarrow")
+            pl.DataFrame(df.to_dict(orient="records")).write_parquet(filepath)
 
         logger.info(f"Saved processed data to {filepath}")
         return filepath
@@ -202,7 +201,7 @@ class DataLoader:
             data.write_parquet(filepath)
         elif isinstance(data, pd.DataFrame):
             filepath = filepath.with_suffix(".parquet")
-            data.to_parquet(filepath, index=False, engine="pyarrow")
+            pl.DataFrame(data.to_dict(orient="records")).write_parquet(filepath)
 
         logger.info(f"Saved output to {filepath}")
         return filepath

@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+import pandas as pd
 
 from src.data_ingestion.youtube_api import YouTubeAPIClient
 from src.data_ingestion.data_loader import DataLoader
@@ -75,7 +76,8 @@ def main() -> None:
 
     # Step 3: Load and clean data
     df = loader.load_videos_parquet()
-    df_clean = cleaner.clean_dataframe_polars(df).to_pandas()
+    # Avoid Polars->pandas conversion path that requires optional pyarrow runtime dependency.
+    df_clean = pd.DataFrame(cleaner.clean_dataframe_polars(df).to_dicts())
     logger.info(f"Cleaned data shape: {df_clean.shape}")
 
     # Step 4: NLP processing
@@ -113,7 +115,6 @@ def main() -> None:
 
 def run_demo_mode() -> None:
     """Run in demo mode with sample data for testing."""
-    import pandas as pd
     from datetime import datetime, timedelta
 
     logger.info("Generating sample data for demo...")

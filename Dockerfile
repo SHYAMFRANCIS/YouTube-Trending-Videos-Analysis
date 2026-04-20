@@ -1,38 +1,55 @@
 # Dockerfile for YouTube Trending Videos Analysis
-# Python 3.14 with uv package manager
+# Optimized multi-stage build:
+# - `runtime` target: slim production image for pipeline execution
+# - `dev` target: includes dev dependencies (jupyter/pytest) for local development
 
-FROM python:3.14-slim
+FROM python:3.14-slim AS base
 
-# Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    UV_SYSTEM_PYTHON=1
+    UV_LINK_MODE=copy
 
-# Set working directory
 WORKDIR /app
 
-# Install uv package manager
+
+FROM base AS deps-runtime
 RUN pip install --no-cache-dir uv
+COPY pyproject.toml uv.lock* README.md ./
+RUN uv sync --frozen --no-dev --no-install-project || uv sync --no-dev --no-install-project
 
-# Copy dependency files first (for better caching)
-COPY pyproject.toml uv.lock* ./
 
-# Install dependencies using uv
-RUN uv sync --frozen || uv sync
+FROM base AS runtime
+ENV PATH="/app/.venv/bin:${PATH}" \
+    PYTHONPATH=/app
 
-# Copy project source code
+COPY --from=deps-runtime /app/.venv /app/.venv
 COPY src/ ./src/
 COPY main.py ./
 COPY .env.example ./.env.example
+COPY ui/ ./ui/
 
-# Create data directories
-RUN mkdir -p data/raw data/processed data/output
-
-# Create non-root user for security
-RUN useradd --create-home --shell /bin/bash appuser && \
+RUN mkdir -p data/raw data/processed data/output && \
+    useradd --create-home --shell /bin/bash appuser && \
     chown -R appuser:appuser /app
-USER appuser
 
-# Default command (runs in demo mode without API key)
+USER appuser
+CMD ["python", "main.py"]
+
+
+FROM base AS dev
+RUN pip install --no-cache-dir uv
+COPY pyproject.toml uv.lock* README.md ./
+RUN uv sync --frozen || uv sync
+COPY src/ ./src/
+COPY tests/ ./tests/
+COPY main.py ./
+COPY .env.example ./.env.example
+COPY ui/ ./ui/
+
+RUN mkdir -p data/raw data/processed data/output && \
+    useradd --create-home --shell /bin/bash appuser && \
+    chown -R appuser:appuser /app
+
+USER appuser
 CMD ["uv", "run", "python", "main.py"]

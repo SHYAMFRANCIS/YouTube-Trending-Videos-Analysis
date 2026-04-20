@@ -7,6 +7,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runtime
     container_name: youtube-trending-analysis
     volumes:
       # Persist data output to host
@@ -19,7 +20,7 @@ services:
       - DEFAULT_REGION=${DEFAULT_REGION:-US}
       - DEFAULT_CATEGORY_ID=${DEFAULT_CATEGORY_ID:-0}
     # Run analysis and exit
-    command: ["uv", "run", "python", "main.py"]
+    command: ["python", "main.py"]
     # Optional: keep container running for debugging
     # command: ["tail", "-f", "/dev/null"]
     networks:
@@ -30,6 +31,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: dev
     container_name: youtube-jupyter
     volumes:
       - ./data:/app/data
@@ -53,13 +55,10 @@ services:
     image: python:3.14-slim
     container_name: youtube-dashboard-server
     volumes:
-      - ./data/output:/usr/share/nginx/html:ro
+      - ./:/site:ro
     ports:
-      - "8080:80"
-    command: >
-      bash -c "apt-get update && apt-get install -y nginx &&
-      cp -r /usr/share/nginx/html/* /var/www/html/ 2>/dev/null || true &&
-      nginx -g 'daemon off;'"
+      - "8080:8080"
+    command: ["python", "-m", "http.server", "8080", "--directory", "/site"]
     profiles:
       - serve  # Only start with: docker compose --profile serve up
     networks:

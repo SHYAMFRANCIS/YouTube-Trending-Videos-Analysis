@@ -147,12 +147,20 @@ class YouTubeAPIClient:
         videos = []
 
         try:
+            request_params: dict[str, Any] = {
+                "part": "snippet,statistics,contentDetails",
+                "chart": "mostPopular",
+                "regionCode": region_code,
+                "maxResults": min(max_results, 50),
+            }
+
+            # YouTube Data API expects "videoCategoryId" (not "categoryId").
+            # category_id="0" is treated as "all categories", so omit the filter.
+            if category_id and str(category_id) != "0":
+                request_params["videoCategoryId"] = str(category_id)
+
             request = self.youtube.videos().list(
-                part="snippet,statistics,contentDetails",
-                chart="mostPopular",
-                regionCode=region_code,
-                categoryId=category_id,
-                maxResults=min(max_results, 50),
+                **request_params
             )
 
             response = self._execute_with_retry(request)

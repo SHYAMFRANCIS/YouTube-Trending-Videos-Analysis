@@ -78,7 +78,7 @@ class TestYouTubeAPIClient:
 
     def test_client_initialization(self):
         """Test client initializes correctly."""
-        with patch("googleapiclient.discovery.build"):
+        with patch("src.data_ingestion.youtube_api.build"):
             client = YouTubeAPIClient(api_key="test_key")
 
             assert client.api_key == "test_key"
@@ -87,7 +87,7 @@ class TestYouTubeAPIClient:
 
     def test_client_custom_parameters(self):
         """Test client with custom parameters."""
-        with patch("googleapiclient.discovery.build"):
+        with patch("src.data_ingestion.youtube_api.build"):
             client = YouTubeAPIClient(
                 api_key="test_key",
                 rate_limit=2.0,
@@ -99,9 +99,35 @@ class TestYouTubeAPIClient:
             assert client.max_retries == 5
             assert client.base_delay == 2.0
 
+    def test_get_trending_videos_uses_video_category_id_for_specific_category(self):
+        """Test that API call uses videoCategoryId when category filter is provided."""
+        with patch("src.data_ingestion.youtube_api.build") as build_mock:
+            client = YouTubeAPIClient(api_key="test_key")
+            client._execute_with_retry = lambda request: {"items": []}  # type: ignore[method-assign]
+
+            list_mock = build_mock.return_value.videos.return_value.list
+            client.get_trending_videos(region_code="US", category_id="10", max_results=5)
+
+            kwargs = list_mock.call_args.kwargs
+            assert kwargs["videoCategoryId"] == "10"
+            assert "categoryId" not in kwargs
+
+    def test_get_trending_videos_omits_category_filter_for_all_categories(self):
+        """Test that category filter is omitted when category_id is '0' (all)."""
+        with patch("src.data_ingestion.youtube_api.build") as build_mock:
+            client = YouTubeAPIClient(api_key="test_key")
+            client._execute_with_retry = lambda request: {"items": []}  # type: ignore[method-assign]
+
+            list_mock = build_mock.return_value.videos.return_value.list
+            client.get_trending_videos(region_code="US", category_id="0", max_results=5)
+
+            kwargs = list_mock.call_args.kwargs
+            assert "videoCategoryId" not in kwargs
+            assert "categoryId" not in kwargs
+
     @pytest.mark.skipif(
-        not os.getenv("YOUTUBE_API_KEY"),
-        reason="Requires YouTube API key",
+        not (os.getenv("YOUTUBE_API_KEY") and os.getenv("RUN_YOUTUBE_INTEGRATION_TESTS") == "1"),
+        reason="Requires YOUTUBE_API_KEY and RUN_YOUTUBE_INTEGRATION_TESTS=1",
     )
     def test_get_trending_videos_integration(self):
         """Integration test for fetching trending videos."""
@@ -119,7 +145,7 @@ class TestParseVideoItem:
 
     def test_parse_complete_video_item(self):
         """Test parsing a complete video item."""
-        with patch("googleapiclient.discovery.build"):
+        with patch("src.data_ingestion.youtube_api.build"):
             client = YouTubeAPIClient(api_key="test_key")
 
             item = {
@@ -155,7 +181,7 @@ class TestParseVideoItem:
 
     def test_parse_video_item_missing_fields(self):
         """Test parsing with missing optional fields."""
-        with patch("googleapiclient.discovery.build"):
+        with patch("src.data_ingestion.youtube_api.build"):
             client = YouTubeAPIClient(api_key="test_key")
 
             item = {
