@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #8251EE;
+  --color-brand-hover: #9366F5;
+  --color-brand-light: #A37EF5;
+  --color-brand-subtle: rgba(130, 81, 238, 0.15);
+
+  --color-neutral-bg1: hsl(240, 6%, 10%);
+  --color-neutral-bg2: hsl(240, 5%, 12%);
+  --color-neutral-bg3: hsl(240, 5%, 14%);
+  --color-neutral-bg4: hsl(240, 4%, 18%);
+  --color-neutral-bg5: hsl(240, 4%, 22%);
+  --color-neutral-bg6: hsl(240, 4%, 26%);
+
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #A1A1AA;
+  --color-text-muted: #71717A;
+
+  --color-border-subtle: hsla(0, 0%, 100%, 0.08);
+  --color-border-default: hsla(0, 0%, 100%, 0.12);
+  --color-border-strong: hsla(0, 0%, 100%, 0.20);
+
+  --color-status-success: #10B981;
+  --color-status-warning: #F59E0B;
+  --color-status-error: #EF4444;
+  --color-status-info: #3B82F6;
+
+  --color-dataviz-purple: #8251EE;
+  --color-dataviz-blue: #3B82F6;
+  --color-dataviz-green: #10B981;
+  --color-dataviz-yellow: #F59E0B;
+  --color-dataviz-red: #EF4444;
+  --color-dataviz-pink: #EC4899;
+  --color-dataviz-cyan: #06B6D4;
+
+  --shadow-glow: 0 0 20px rgba(130, 81, 238, 0.3);
+  --shadow-glow-lg: 0 0 40px rgba(130, 81, 238, 0.4);
+}
+
+/* Base styles */
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-neutral-bg1 text-text-primary antialiased;
+    min-height: 100vh;
+  }
+
+  /* Focus styles */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-neutral-bg1;
+  }
+}
+
+/* Glass utility classes */
+@utility glass {
+  @apply backdrop-blur-md bg-white/5 border border-white/10;
+}
+
+@utility glass-card {
+  @apply backdrop-blur-md bg-white/5 border border-white/10 rounded-xl;
+}
+
+@utility glass-panel {
+  @apply backdrop-blur-lg bg-black/40 border border-white/5;
+}
+
+@utility glass-overlay {
+  @apply backdrop-blur-sm bg-black/60;
+}
+
+@utility glass-input {
+  @apply backdrop-blur-sm bg-white/5 border border-white/10 focus:border-brand focus:bg-white/10;
+}
+
+/* Animation utilities */
+@utility animate-in {
+  animation: fadeIn 0.3s ease-out, slideUp 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-neutral-bg2;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-neutral-bg5 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-neutral-bg6;
+}

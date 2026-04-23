@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Trending Analysis UI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-layer" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow">YouTube Trending Pipeline</p>
+        <h1>Clean Analytics Workspace</h1>
+        <p class="subtitle">
+          Simple operational UI for viewing latest run outputs and opening core visual reports.
+        </p>
+      </header>
+
+      <section class="kpi-grid" aria-label="Run Summary">
+        <article class="kpi-card">
+          <p>Total Videos</p>
+          <h2 id="kpiVideos">50</h2>
+        </article>
+        <article class="kpi-card">
+          <p>Total Views</p>
+          <h2 id="kpiViews">21,833,194</h2>
+        </article>
+        <article class="kpi-card">
+          <p>Total Likes</p>
+          <h2 id="kpiLikes">1,440,198</h2>
+        </article>
+        <article class="kpi-card">
+          <p>Avg Engagement</p>
+          <h2 id="kpiEngagement">0.0283</h2>
+        </article>
+      </section>
+
+      <section class="actions" aria-label="Reports">
+        <a class="action-btn" href="../data/output/dashboard.html" target="_blank" rel="noreferrer">
+          Open Full Dashboard
+        </a>
+        <a
+          class="action-btn ghost"
+          href="../data/output/correlation_heatmap.html"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Correlation Heatmap
+        </a>
+        <a
+          class="action-btn ghost"
+          href="../data/output/engagement_scatter.html"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Engagement Scatter
+        </a>
+      </section>
+
+      <section class="panel" aria-label="Embedded Dashboard Preview">
+        <div class="panel-head">
+          <h3>Dashboard Preview</h3>
+          <div class="panel-actions">
+            <span id="previewStatus" class="status-badge" aria-live="polite">Ready</span>
+            <button id="reloadBtn" type="button">Reload Preview</button>
+          </div>
+        </div>
+        <iframe
+          id="dashboardFrame"
+          src="../data/output/dashboard.html"
+          title="YouTube Trending Dashboard"
+          loading="lazy"
+        ></iframe>
+        <p id="previewHint" class="panel-hint" hidden>
+          Preview unavailable. Generate <code>data/output/dashboard.html</code> and reload.
+        </p>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

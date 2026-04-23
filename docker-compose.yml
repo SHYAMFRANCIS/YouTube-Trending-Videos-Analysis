@@ -55,10 +55,11 @@ services:
     image: python:3.14-slim
     container_name: youtube-dashboard-server
     volumes:
-      - ./:/site:ro
+      - ./ui/dist:/app
+      - ./data/output:/app/data/output:ro
     ports:
       - "8080:8080"
-    command: ["python", "-m", "http.server", "8080", "--directory", "/site"]
+    command: ["python", "-m", "http.server", "8080", "--directory", "/app"]
     profiles:
       - serve  # Only start with: docker compose --profile serve up
     networks:

@@ -12,6 +12,7 @@ Usage:
     uv run main.py
 """
 
+import json
 import logging
 import os
 from pathlib import Path
@@ -101,6 +102,17 @@ def main() -> None:
     dashboard.create_full_dashboard(save_path=output_dir / "dashboard.html")
     logger.info(f"Dashboard saved to {output_dir / 'dashboard.html'}")
 
+    # Step 7: Save summary JSON for frontend
+    summary = {
+        "videos": len(df_clean),
+        "views": int(df_clean["view_count"].sum()),
+        "likes": int(df_clean["like_count"].sum()),
+        "engagement": float(df_clean["engagement_score"].mean()),
+    }
+    with open(output_dir / "summary.json", "w") as f:
+        json.dump(summary, f, indent=4)
+    logger.info(f"Summary JSON saved to {output_dir / 'summary.json'}")
+
     # Print summary
     print("\n" + "=" * 60)
     print("ANALYSIS COMPLETE")
@@ -167,6 +179,17 @@ def run_demo_mode() -> None:
     # Generate dashboard
     dashboard = Dashboard(df_clean, title="YouTube Trending Analysis (Demo)")
     dashboard.create_full_dashboard(save_path=output_dir / "dashboard.html")
+
+    # Save summary JSON for frontend
+    summary = {
+        "videos": len(df_clean),
+        "views": int(df_clean["view_count"].sum()),
+        "likes": int(df_clean["like_count"].sum()),
+        "engagement": float(df_clean["engagement_score"].mean()),
+    }
+    with open(output_dir / "summary.json", "w") as f:
+        json.dump(summary, f, indent=4)
+    logger.info(f"Summary JSON saved to {output_dir / 'summary.json'}")
 
     print("\n" + "=" * 60)
     print("DEMO MODE - ANALYSIS COMPLETE")
